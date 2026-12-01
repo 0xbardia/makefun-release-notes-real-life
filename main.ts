@@ -6,6 +6,11 @@
 // newline. The line is a release note for an everyday habit: the
 // "diet starts Monday" loop. The gate allows at most 160 characters.
 //
+// A changelog line that ships with invisible padding or control
+// characters would look identical in a feed but fail a byte-exact
+// comparison, so the gate also rejects leading/trailing whitespace
+// and control characters (including tab): the line must be exactly
+// what a reader sees, nothing hidden at either end or inside it.
 // Deterministic: fixed input file, no randomness, no clock, no network.
 // The output directory can be overridden with OUTPUT_DIR for local runs.
 
@@ -29,6 +34,12 @@ if (line.trim() === "" || line.includes("\n") || line.includes("\r")) {
 }
 if (/[^\x00-\x7F]/.test(line)) {
   throw new Error("Entry must be ASCII-only so chars and bytes agree");
+}
+if (line !== line.trim()) {
+  throw new Error("Entry must not start or end with whitespace");
+}
+if (/[\x00-\x1F\x7F]/.test(line)) {
+  throw new Error("Entry must not contain control characters");
 }
 
 mkdirSync(outDir, { recursive: true });
