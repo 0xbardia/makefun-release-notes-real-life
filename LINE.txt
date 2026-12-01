@@ -1,0 +1,1 @@
+v1.9.3 - Fixed: 'diet starts Monday' reset itself 214 times. Root cause: Monday kept arriving. Known issue: the fridge still opens itself at midnight.
